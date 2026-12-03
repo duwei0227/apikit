@@ -12,6 +12,28 @@ test.beforeEach(async ({ app }) => {
 });
 
 test.describe('URL and params', () => {
+  test('undoes and redoes a typed URL replacement as one edit', async ({ app, page }) => {
+    const prefix = '{{baseUrl}}/';
+    const suffix = '/';
+    await app.url.fill(prefix + suffix);
+    await app.url.evaluate((input: HTMLInputElement, start) => input.setSelectionRange(start, start), prefix.length);
+    await page.keyboard.type('word');
+    await expect(app.url).toHaveValue(`${prefix}word${suffix}`);
+
+    await page.keyboard.press('Control+Shift+ArrowLeft');
+    await page.keyboard.type('aaa');
+    await expect(app.url).toHaveValue(`${prefix}aaa${suffix}`);
+
+    await page.keyboard.press('Control+z');
+    await expect(app.url).toHaveValue(`${prefix}word${suffix}`);
+    await page.keyboard.press('Control+z');
+    await expect(app.url).toHaveValue(prefix + suffix);
+    await page.keyboard.press('Control+y');
+    await expect(app.url).toHaveValue(`${prefix}word${suffix}`);
+    await page.keyboard.press('Control+Shift+z');
+    await expect(app.url).toHaveValue(`${prefix}aaa${suffix}`);
+  });
+
   test('restores native URL selection when the window regains focus', async ({ app, page }) => {
     const url = '{{baseUrl}}/items/selected';
     const highlight = app.url.locator('xpath=..').locator('.var-highlight-layer');

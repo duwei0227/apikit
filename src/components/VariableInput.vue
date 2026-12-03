@@ -132,40 +132,30 @@ watch(() => [showParameterHint.value, parameterHintContent.value], ([show]) => {
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const value = target.value;
+  const prev = props.modelValue || '';
 
-  if (!isUndoRedo.value && !isComposing && !skipNextInput) {
-    const prev = props.modelValue || '';
+  if (value !== prev && !isUndoRedo.value && !isComposing && !skipNextInput) {
+    const input = event instanceof InputEvent ? event : null;
+    const inputType = input?.inputType ?? '';
+    const insertedText = input?.data ?? '';
     const diff = value.length - prev.length;
+    const isTyping = inputType === 'insertText' && insertedText.length === 1;
+    // 替换选区的首个字符属于输入，即使它让整个 URL 变短。
+    const replacesSelection = isTyping && diff < 1;
+    const editType = inputType.startsWith('delete') || (!inputType && diff < 0) ? 'delete' : 'insert';
+    const typeChanged = lastInputType !== null && lastInputType !== editType;
+    const isWordBoundary = isTyping && /[\s,.:;!?/\\=&+\-()[\]{}'"<>]/.test(insertedText);
+    const isBulkEdit = (!isTyping && Math.abs(diff) > 1) || insertedText.length > 1
+      || ['insertFromPaste', 'insertFromDrop', 'insertReplacementText'].includes(inputType);
 
-    if (batchStartValue === null) {
-      batchStartValue = prev;
+    if (isBulkEdit) {
+      flushBatch();
+      pushUndo(prev);
+    } else {
+      if (replacesSelection || typeChanged || isWordBoundary) flushBatch();
+      batchStartValue ??= prev;
+      lastInputType = editType;
     }
-
-    // 断批条件：
-    // 1. 粘贴或批量操作（变化超过1个字符）
-    // 2. 从输入切换到删除，或反过来
-    // 3. 输入了空格或标点（单词边界）
-    const isPaste = Math.abs(diff) > 1;
-    const isDelete = diff < 0;
-    const isInsert = diff > 0;
-    const typeChanged = (lastInputType === 'delete' && isInsert) || (lastInputType === 'insert' && isDelete);
-    const lastChar = isInsert ? value.charAt(value.length - 1) : '';
-    const isWordBoundary = /[\s,.:;!?/\\=&+\-()[\]{}'"<>]/.test(lastChar);
-
-    if (isPaste) {
-      // 粘贴：先 flush 之前的批次，再把粘贴前的值作为新 undo 点
-      flushBatch();
-      batchStartValue = prev;
-      flushBatch();
-    } else if (typeChanged) {
-      flushBatch();
-      batchStartValue = prev;
-    } else if (isWordBoundary && isInsert) {
-      flushBatch();
-      batchStartValue = prev;
-    }
-
-    lastInputType = isDelete ? 'delete' : 'insert';
   }
   skipNextInput = false;
 
