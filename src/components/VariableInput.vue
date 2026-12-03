@@ -286,6 +286,8 @@ const handleFocus = () => {
     }
   };
   document.addEventListener('selectionchange', selectionChangeHandler);
+  // 窗口重新激活时可能保留原选区，但不会触发 selectionchange。
+  selectionChangeHandler();
 };
 
 const handleBlur = (event: FocusEvent) => {

@@ -10,6 +10,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- Fixed overlapping text in URL selections when switching back to ApiKit.
+
+### 修复
+- 修复切换回 ApiKit 后 URL 选中文字重叠的问题。
+
 ## [0.5.12] - 2026-11-18
 
 ### Changed

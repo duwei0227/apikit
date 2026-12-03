@@ -12,6 +12,28 @@ test.beforeEach(async ({ app }) => {
 });
 
 test.describe('URL and params', () => {
+  test('restores native URL selection when the window regains focus', async ({ app, page }) => {
+    const url = '{{baseUrl}}/items/selected';
+    const highlight = app.url.locator('xpath=..').locator('.var-highlight-layer');
+    await app.url.fill(url);
+    await expect(highlight).toBeVisible();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Control+Shift+ArrowLeft');
+    await expect(highlight).toHaveCount(0);
+
+    // Model window activation events that preserve the input's native range.
+    await app.url.dispatchEvent('blur');
+    await expect(highlight).toBeVisible();
+    await app.url.dispatchEvent('focus');
+    await expect(highlight).toHaveCount(0);
+    expect(await app.url.evaluate((input: HTMLInputElement) =>
+      input.value.slice(input.selectionStart!, input.selectionEnd!),
+    )).toBe('selected');
+
+    await page.keyboard.press('End');
+    await expect(highlight).toBeVisible();
+  });
+
   test('parses variables in the URL into params and keeps them as written', async ({ app, page }) => {
     await app.url.click();
     await page.keyboard.type('{{ba');
