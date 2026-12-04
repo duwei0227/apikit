@@ -83,8 +83,8 @@ onMounted(() => {
   const instance = ace.edit(container, {
     value: props.modelValue || '',
     theme: themeFor(isDarkMode()),
-    // 自适应高度：编辑器随内容变高，滚动交给外层
-    ...(props.autoHeight ? { maxLines: Infinity, minLines: 1 } : {})
+    // 自适应高度时由外层负责纵向滚动。Ace 会隐藏过矮编辑器的滚动条，至少保留两行高度。
+    ...(props.autoHeight ? { maxLines: Infinity, minLines: 2 } : {})
   });
   editor = instance;
   applyBaseOptions(instance);

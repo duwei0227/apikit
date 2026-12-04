@@ -439,6 +439,26 @@ test.describe('response viewer', () => {
     await expect(body).toContainText('{"small":true}');
   });
 
+  test('scrolls a long single-line Console body at its default width', async ({ app, page }) => {
+    const response = JSON.stringify({ message: 'x'.repeat(400), end: true });
+    await app.setMockResponse({ body: response });
+    await app.request.getByRole('button', { name: 'Send', exact: true }).click();
+    const footer = page.locator('footer');
+    await footer.getByRole('tab', { name: 'Console' }).click();
+    await footer.locator('span.flex-1.truncate', { hasText: 'api.example.com/items' }).first().click();
+
+    const body = footer.locator('.code-editor-container-auto-height');
+    await expect(body.locator('.ace_line')).toHaveText(response);
+    const scrollbar = body.locator('.ace_scrollbar-h');
+    await expect(scrollbar).toBeVisible();
+    await expect.poll(() => scrollbar.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
+    const content = body.locator('.ace_content');
+    const initialLeft = await content.evaluate(el => el.getBoundingClientRect().left);
+    await body.locator('.ace_scroller').hover();
+    await page.mouse.wheel(600, 0);
+    await expect.poll(() => content.evaluate(el => el.getBoundingClientRect().left)).toBeLessThan(initialLeft);
+  });
+
   test('stores log bodies in their own files and reads them when expanding or reopening', async ({ app, page }) => {
     await app.request.locator('.p-select-label, .p-dropdown-label').first().click();
     await page.getByRole('option', { name: 'POST', exact: true }).click();
