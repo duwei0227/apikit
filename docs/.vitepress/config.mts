@@ -76,6 +76,8 @@ const enSidebar: DefaultTheme.Sidebar = [
 ];
 
 export default defineConfig({
+  // Internal design notes and implementation plans stay in the repository.
+  srcExclude: ['superpowers/**'],
   title: 'ApiKit',
   base: '/apikit/',
   cleanUrls: true,

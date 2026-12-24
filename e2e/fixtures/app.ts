@@ -40,6 +40,7 @@ function tauriMock() {
 
   window.__files = files;
   window.__sent = [];
+  const sockets = new Map<string, (type:string,text:string)=>void>();
   window.__invokes = [];
   window.__mockResponse = { contentType: 'application/json', body: '{"ok":true}' };
   window.__liveStream = null;
@@ -58,6 +59,26 @@ function tauriMock() {
         (listeners[args.event] ||= []).push(args.handler);
         return args.handler;
       }
+      if (cmd === 'ws_connect') {
+        let seq=0;
+        const {sessionId,requestId,onEvent}=args;
+        const emit=(type:string,text:string)=>onEvent.onmessage({requestId,sessionId,type,text,seq:++seq});
+        sockets.set(sessionId,emit);
+        emit('opened','101 Switching Protocols');
+        return;
+      }
+      if (cmd === 'ws_send') {
+        const emit=sockets.get(args.sessionId);
+        emit?.('sent',args.text);
+        emit?.('received',args.text);
+        return;
+      }
+      if (cmd === 'ws_close') {
+        sockets.get(args.sessionId)?.('closed','Disconnected locally');
+        sockets.delete(args.sessionId);
+        return;
+      }
+      if (cmd === 'ws_ack') return;
       if (cmd in window.__invokeResults) return window.__invokeResults[cmd];
       if (cmd === 'plugin:path|join') return args.paths.join('/').replace(/\/+/g, '/');
       if (cmd.startsWith('plugin:path|')) return '/tmp/apikit';

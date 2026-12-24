@@ -1,3 +1,4 @@
+import { validateProtocol } from '@/services/websocket/model';
 // File System Storage Service - Tauri-based implementation
 
 import { appDataDir, join } from '@tauri-apps/api/path';
@@ -263,7 +264,9 @@ export class FileSystemStorageService implements IStorageService {
       }
 
       const content = await readTextFile(filePath);
-      return JSON.parse(content) as Request;
+      const request = JSON.parse(content) as Request;
+      validateProtocol(request);
+      return request;
     } catch (error) {
       console.error(`Failed to load request ${id}:`, error);
       return null;
@@ -274,7 +277,13 @@ export class FileSystemStorageService implements IStorageService {
     const filePath = await join(this.requestsDir, `${request.id}.json`);
     
     if (immediate) {
-      // Immediate save without debounce
+      // A queued older version must not overwrite this explicit save.
+      const key = `request-${request.id}`;
+      const queued = this.saveQueue.get(key);
+      if (queued) {
+        clearTimeout(queued.timeout);
+        this.saveQueue.delete(key);
+      }
       try {
         await writeTextFile(filePath, JSON.stringify(request, null, 2));
       } catch (error) {
@@ -325,7 +334,9 @@ export class FileSystemStorageService implements IStorageService {
         fileName => fileName.endsWith('.json'),
         'request draft',
       );
-      return Object.fromEntries(requests.map(request => [request.id, request]));
+      return Object.fromEntries(requests.filter(request => {
+        try { validateProtocol(request); return true; } catch { return false; }
+      }).map(request => [request.id, request]));
     } catch (error) {
       console.error('Failed to load request drafts:', error);
       return {};

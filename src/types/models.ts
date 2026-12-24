@@ -142,19 +142,31 @@ export interface HttpResponseView {
   testBody?: string;
 }
 
+export type RequestKind = 'http' | 'websocket';
+export interface WsMessage { format: 'Text' | 'JSON'; text: string }
+export interface WsConfig {
+  timeoutMs: number;
+  protocols: string;
+  message: WsMessage;
+  templates: (WsMessage & {name: string})[];
+}
+
 export interface RequestReference {
+  kind?: RequestKind;
   id: string;
   name: string;
-  method: HttpMethod;
+  method: HttpMethod | 'WS';
   url: string;
   /** 同层级内的显示顺序（与 folders 合并排序）。缺省时回退到「folders 在前、requests 在后」。 */
   order?: number;
 }
 
 export interface Request {
+  kind?: RequestKind;
+  websocket?: WsConfig;
   id: string;
   name: string;
-  method: HttpMethod;
+  method: HttpMethod | 'WS';
   url: string;
   params: KeyValue[];
   headers: KeyValue[];

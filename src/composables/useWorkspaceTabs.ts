@@ -641,6 +641,10 @@ export function useWorkspaceTabs({ collectionsPanelRef, scrollTabIntoView }: Wor
                 // 请求已保存过，直接保存并关闭
                 if (wrapperRef && typeof wrapperRef.saveCurrentRequest === 'function') {
                   await wrapperRef.saveCurrentRequest();
+                  if (wrapperRef.hasUnsavedChanges()) {
+                    resolve(false);
+                    return;
+                  }
                 } else {
                   const currentRequest = await requestsStore.loadRequest(requestId);
                   if (currentRequest) await requestsStore.saveRequest(currentRequest);

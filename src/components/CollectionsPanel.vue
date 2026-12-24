@@ -38,9 +38,9 @@ const requestsStore = useRequestsStore();
 const props = withDefaults(defineProps<{ searchQuery?: string }>(), { searchQuery: '' });
 
 const emit = defineEmits<{
-  'add-request': [payload: { collection: Collection | null; folder: Folder | null; name: string }];
+  'add-request': [payload: { kind: 'http' | 'websocket'; collection: Collection | null; folder: Folder | null; name: string }];
   'open-request': [payload: {
-    request: { id: string; name: string; method: HttpMethod; url: string };
+    request: { id: string; name: string; method: HttpMethod | 'WS'; url: string };
     collection: Collection;
     folder: Folder | null;
   }];
@@ -120,7 +120,8 @@ const menuItems = computed(() => {
     );
   } else {
     items.push(
-      { label: 'Add Request', icon: 'pi pi-plus', command: () => handleAddRequest() },
+      { label: 'Add HTTP Request', icon: 'pi pi-send', command: () => handleAddRequest('http') },
+      { label: 'Add WebSocket Request', icon: 'pi pi-arrows-h', command: () => handleAddRequest('websocket') },
       { label: 'Add Folder', icon: 'pi pi-folder-plus', command: () => handleAddFolder() },
       { separator: true },
       ...(type === 'folder' ? [
@@ -331,7 +332,7 @@ const handleOpenRequest = (node: CollectionTreeNode) => {
   }
 };
 
-const handleAddRequest = () => {
+const handleAddRequest = (kind: 'http' | 'websocket' = 'http') => {
   if (!contextMenuNode.value) return;
   const { collection, folder } = getCollectionAndFolder(contextMenuNode.value);
   
@@ -339,7 +340,8 @@ const handleAddRequest = () => {
   emit('add-request', {
     collection,
     folder,
-    name: `New Request`
+    kind,
+    name: kind === 'websocket' ? 'WebSocket Request' : 'New Request'
   });
   
   // 清除 contextMenuNode 引用
@@ -827,6 +829,7 @@ defineExpose({
               v-if="slotProps.node.data.type === 'request'" 
               class="method-badge"
               :class="{
+                'text-teal-600': slotProps.node.data.method === 'WS',
                 'text-green-600': slotProps.node.data.method === 'GET',
                 'text-blue-600': slotProps.node.data.method === 'POST',
                 'text-yellow-600': slotProps.node.data.method === 'PUT',

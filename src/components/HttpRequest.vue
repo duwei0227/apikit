@@ -785,7 +785,7 @@ defineExpose({
         :is-loading="isLoading"
         :elapsed-seconds="elapsedSeconds"
         :test-results="testResults"
-        :request="{ method: localRequest.method, url: localRequest.url, name: localRequest.name }"
+        :request="{ method: localRequest.method as HttpMethod, url: localRequest.url, name: localRequest.name }"
         v-model:activeResponseTab="activeResponseTab"
         v-model:activeBodyViewTab="activeBodyViewTab"
         v-model:responseHeight="responseHeight"

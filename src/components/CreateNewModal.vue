@@ -2,7 +2,7 @@
 import { dialogStyle } from '@/utils/dialogSize';
 import { ref } from 'vue';
 
-type CreateType = 'request' | 'collection' | 'environment' | 'mock';
+type CreateType = 'request' | 'websocket' | 'collection' | 'environment' | 'mock';
 
 withDefaults(defineProps<{ visible?: boolean }>(), { visible: false });
 
@@ -14,9 +14,15 @@ const emit = defineEmits<{
 const createOptions: Array<{ type: CreateType; label: string; icon: string; description: string }> = [
   {
     type: 'request',
-    label: 'Request',
+    label: 'HTTP Request',
     icon: 'pi pi-send',
     description: 'Create a new HTTP request'
+  },
+  {
+    type: 'websocket',
+    label: 'WebSocket Request',
+    icon: 'pi pi-arrows-h',
+    description: 'Connect and exchange WebSocket messages'
   },
   {
     type: 'collection',

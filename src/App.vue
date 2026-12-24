@@ -25,7 +25,7 @@ import { matchesShortcut } from '@/utils/shortcuts';
 
 /** MainContent 通过 defineExpose 暴露的接口（模板引用会自动解包其中的 ref） */
 interface WorkspaceHandle {
-  createNewRequest: () => Promise<void>;
+  createNewRequest: (kind?: 'http' | 'websocket') => Promise<void>;
   collectionsPanelRef: { openCreateDialog: (mode?: 'collection' | 'folder') => void } | null;
   environmentManagerRef: { openCreateDialog: () => void } | null;
   showMocks: () => void;
@@ -249,8 +249,8 @@ const handleMainContentReady = () => {
   actions.forEach(action => action(workspace));
 };
 
-const handleNewRequest = () => {
-  runWhenWorkspaceReady(workspace => workspace.createNewRequest());
+const handleNewRequest = (kind: 'http' | 'websocket' = 'http') => {
+  runWhenWorkspaceReady(workspace => workspace.createNewRequest(kind));
 };
 
 const handleImportCurl = async (curlCommand: string) => {
@@ -311,9 +311,9 @@ const handleGlobalKeyDown = (event: KeyboardEvent) => {
 };
 
 // Handle create action from modal
-const handleCreate = (type: 'request' | 'collection' | 'environment' | 'mock') => {
-  if (type === 'request') {
-    handleNewRequest();
+const handleCreate = (type: 'request' | 'websocket' | 'collection' | 'environment' | 'mock') => {
+  if (type === 'request' || type === 'websocket') {
+    handleNewRequest(type === 'request' ? 'http' : type);
   } else if (type === 'collection') {
     runWhenWorkspaceReady(workspace => {
       workspace.collectionsPanelRef?.openCreateDialog('collection');

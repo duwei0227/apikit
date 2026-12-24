@@ -1,3 +1,4 @@
+import { validateProtocol } from '@/services/websocket/model';
 import { save, open } from '@tauri-apps/plugin-dialog';
 import { writeTextFile, readTextFile, exists } from '@tauri-apps/plugin-fs';
 import { join } from '@tauri-apps/api/path';
@@ -638,6 +639,7 @@ export class ImportExportService {
     // Second pass: generate all request IDs
     for (const request of requests) {
       const newRequestId = generateId();
+      validateProtocol(request);
       requestIdMap.set(request.id, newRequestId);
     }
 
@@ -1076,7 +1078,7 @@ export class ImportExportService {
 
   private requestRefToPostman(requestRef: RequestReference, requestMap: Map<string, Request>): PostmanRequestItemOut | null {
     const request = requestMap.get(requestRef.id);
-    if (!request) return null;
+    if (!request || request.kind === 'websocket') return null;
 
     return {
       name: request.name || requestRef.name,

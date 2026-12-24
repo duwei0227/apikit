@@ -78,11 +78,11 @@ export const replaceVariables = (text: string): string => {
  * 创建一次解析会话：同一会话内同名动态变量取同一个值。
  * consumeSequences 为 false 时用于预览（如 cURL），不推进真实序列。
  */
-export const createVariableResolver = ({ consumeSequences = true }: { consumeSequences?: boolean } = {}): VariableResolver => {
+export const createVariableResolver = ({ consumeSequences = true, snapshot }: { consumeSequences?: boolean; snapshot?: Record<string, string> } = {}): VariableResolver => {
   const now = new Date();
   const context: ResolutionContext = {
     now,
-    allVars: getAvailableVariables(now),
+    allVars: snapshot ? { ...snapshot, ...createBuiltInValues(now) } : getAvailableVariables(now),
     consumeSequences,
     resolvedValues: new Map(),
     sequenceStates: new Map(),

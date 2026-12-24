@@ -8,7 +8,7 @@ import type { Folder } from '@/types/models';
 /** 子节点中的请求引用，order 为它在子节点中的下标（与文件夹交错的显示顺序） */
 const requestRefsOf = (children: CollectionTreeNode[]) => children.flatMap((c, idx) => (
   c.data.type === 'request'
-    ? [{ id: c.data.id, name: c.data.name, method: c.data.method, url: c.data.url, order: idx }]
+    ? [{ id: c.data.id, name: c.data.name, method: c.data.method, ...(c.data.kind ? {kind: c.data.kind} : {}), url: c.data.url, order: idx }]
     : []
 ));
 

@@ -33,6 +33,7 @@ export function savedRequestExists(requestId: string): boolean {
 export async function requireRequest(requestId: string): Promise<Request> {
   if (!savedRequestExists(requestId)) fail(`Request not found: ${requestId}`);
   const request = await useRequestsStore().loadRequest(requestId);
+  if (request?.kind === 'websocket') fail('WebSocket requests are not supported by MCP');
   return request || fail(`Request not found: ${requestId}`);
 }
 

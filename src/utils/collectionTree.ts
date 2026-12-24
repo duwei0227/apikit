@@ -329,6 +329,7 @@ export function copyRequestRefs(requests: RequestReference[], maps: CopyIdMaps):
       id: newRequestId,
       name: req.name,
       method: req.method,
+      ...(req.kind ? {kind:req.kind} : {}),
       url: req.url,
       // 保留与同级文件夹交错的显示顺序
       ...(req.order === undefined ? {} : { order: req.order }),

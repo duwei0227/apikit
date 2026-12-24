@@ -37,6 +37,8 @@ export function useRequestSave({ props, localRequest, buildTestsConfig, emitSave
     id,
     name,
     method: localRequest.value.method,
+    kind: localRequest.value.kind,
+    websocket: localRequest.value.websocket,
     url: localRequest.value.url,
     params: localRequest.value.params.filter(p => p.key || p.value),
     headers: localRequest.value.headers.filter(h => h.key || h.value),

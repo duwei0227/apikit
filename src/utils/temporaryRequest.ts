@@ -1,5 +1,5 @@
 import { createEmptyBody, createEmptyRequest } from '@/utils/requestFactory';
-import type { HistoryItem, HttpMethod, KeyValue, Request, RequestBody } from '@/types/models';
+import type { HistoryItem, HttpMethod, KeyValue, Request, RequestBody, WsConfig } from '@/types/models';
 
 const createDefaultBody = () => createEmptyBody();
 
@@ -105,3 +105,15 @@ export const createTemporaryRequestFromHistory = (historyItem: Pick<HistoryItem,
     body: createHistoryBody(requestData.body, requestData.headers),
   });
 };
+
+export const createTemporaryWebSocketRequest = () => ({
+  ...createTemporaryRequest({ name: 'WebSocket Request' }),
+  kind: 'websocket' as const,
+  method: 'WS' as const,
+  websocket: {
+    timeoutMs: 10000,
+    protocols: '',
+    message: { format: 'Text' as const, text: '' },
+    templates: [] as WsConfig['templates'],
+  },
+});

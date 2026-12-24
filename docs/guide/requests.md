@@ -115,3 +115,14 @@ json 和 xml 请求体在点击 **Send** 或 **Send And Download** 时先校验�
 点击 **Send** 发送，发送中可以点击 **Stop** 取消。**Send** 旁的下拉菜单中有 **Send And Download**：把响应保存为文件，根据响应头识别文件名和类型。
 
 响应的查看方式见[响应](./responses)，断言和变量提取见[测试与断言](./tests)。
+
+## WebSocket
+
+点击 **New Request** 右侧箭头，选择 **WebSocket Request**。也可按 Ctrl/Cmd + N 选择协议，或在集合、文件夹的菜单中选 **Add WebSocket Request**。主按钮仍直接创建 HTTP 请求。
+
+1. 输入 ws:// 或 wss:// 地址。按需设置 Params、Headers、Auth，以及 Settings 中的握手超时和子协议。鉴权支持 Basic 和 Bearer。握手期间和连接成功后，断开才能修改这些配置。
+2. 点击 **Connect**。连接成功后，点击 **Handshake details** 可查看状态、耗时、子协议和请求头及响应头的名称。连接使用建立时的环境变量，切换环境后需重连。动态变量按次解析。
+3. 在 **Message** 选择 Text 或 JSON，点击 **Send** 或按 Ctrl/Cmd + Enter。JSON 校验通过后以文本帧发送。发送记录表示写入成功，服务端推送单独显示。点击记录可查看详情、复制或临时回填。接收二进制消息时仅预览前 256 字节。
+4. 用 **Save message** 命名消息，再用 **Save** 保存请求和模板。加载模板后需手动发送。临时回填不覆盖原稿。手填凭据会随配置保存，建议使用变量。
+
+切换标签保持连接。关闭标签释放连接并清空记录，重新打开时默认断开。每条消息上限为 4 MiB，每个标签最多保留 1000 条或 8 MiB 记录。若接收速度持续超过界面处理能力，连接会断开并提示。ApiKit JSON 支持导入导出 WS 请求，Postman 格式导出会提示跳过。工作流、MCP 执行和 Socket.IO 暂不支持。

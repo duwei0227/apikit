@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useWebSockets } from '@/stores/websocket';
+
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import type { ContentTab } from '@/stores/appState';
+const sockets = useWebSockets();
 
 // 内容区顶部的页签栏（请求与 Workflow 混排）：选择、拖动排序、鼠标关闭和右键菜单。
 // 页签数据与操作由 MainContent 提供，这里只负责显示和指针交互。
@@ -248,6 +251,7 @@ defineExpose({ scrollTabIntoView });
               v-if="isUnsaved(tab)"
               class="w-2 h-2 rounded-full bg-orange-500 shrink-0"
             ></span>
+            <span v-if="tab.type === 'request' && sockets.sessions.has(tab.id)" class="text-xs font-semibold text-teal-600">WS {{ sockets.sessions.get(tab.id)?.phase === 'Connected' ? '●' : '' }}</span>
             <i v-if="tab.type === 'workflow'" class="pi pi-sitemap text-xs text-primary-500"></i>
             <i v-else-if="tab.type === 'mock'" class="pi pi-server text-xs text-teal-600 dark:text-teal-400"></i>
             <span

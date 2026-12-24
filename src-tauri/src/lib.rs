@@ -2,6 +2,7 @@ mod http;
 mod mcp;
 mod mock;
 mod updater;
+mod websocket;
 
 use http::PendingRequests;
 use std::collections::HashMap;
@@ -27,6 +28,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(pending_requests)
+        .manage(websocket::Sessions::default())
         .manage(http::HttpClients::default())
         .manage(updater::PendingInstaller::default())
         .manage(mcp::McpState::default())
@@ -42,6 +44,10 @@ pub fn run() {
             get_app_info,
             http::send_http_request,
             http::cancel_http_request,
+            websocket::ws_connect,
+            websocket::ws_send,
+            websocket::ws_ack,
+            websocket::ws_close,
             updater::download_windows_installer,
             updater::launch_windows_installer,
             updater::stop_local_servers,
@@ -68,6 +74,7 @@ pub fn run() {
             ) {
                 mcp::stop_on_exit(app);
                 mock::stop_on_exit(app);
+                websocket::stop_on_exit(app);
             }
         });
 }

@@ -334,6 +334,10 @@ const handleExport = async () => {
     const loadedRequests = await requestsStore.loadMultipleRequests(Array.from(neededIds));
     const requestMap = new Map<string, Request>(loadedRequests.map(request => [request.id, request]));
 
+    if (exportFormat.value === 'postman') {
+      const skipped = loadedRequests.filter(r => r.kind === 'websocket' && selectedRequestIds.has(r.id)).length;
+      if (skipped && !window.confirm(`Postman export will skip ${skipped} WebSocket request(s). Continue?`)) return;
+    }
     const exported = await importExportService.exportBundle({
       collections: selectedCollections,
       requests: loadedRequests.filter(request => selectedRequestIds.has(request.id)),

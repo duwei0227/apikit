@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
+import { useCollectionsStore } from '@/stores/collections';
 import { useRequestsStore } from '@/stores/requests';
 import { debounce } from '@/utils/debounce';
 import { findRequestLocation } from '@/utils/collectionTree';
@@ -8,6 +9,7 @@ import {
   prepareRequestForPersistence,
   requestDraftFingerprint,
 } from '@/utils/requestDraft';
+import WebSocketRequest from './WebSocketRequest.vue';
 import HttpRequest from './HttpRequest.vue';
 import type { RequestSaveData } from '@/composables/useRequestSave';
 import type { Collection, ConsoleLog, Request } from '@/types/models';
@@ -29,12 +31,13 @@ const emit = defineEmits<{
 }>();
 
 const requestsStore = useRequestsStore();
+const collectionsStore = useCollectionsStore();
 
 const request = ref<Request | null>(null);
 const isLoading = ref(true);
 const originalRequest = ref<Request | null>(null); // 保存原始请求用于比较
 const originalFingerprint = ref('');
-const httpRequestRef = ref<InstanceType<typeof HttpRequest> | null>(null); // HttpRequest 组件的引用
+const httpRequestRef = ref<{ openSaveDialog: () => void } | null>(null); // HttpRequest 组件的引用
 const editorRevision = ref(0); // 外部修改后递增，让编辑器按新内容重新挂载
 
 // Load request from store
@@ -162,7 +165,13 @@ const saveCurrentRequest = async () => {
         updatedAt: new Date().toISOString()
       };
       
-      await requestsStore.saveRequest(requestToSave);
+      await requestsStore.saveRequest(requestToSave, true);
+      if (location) {
+        await collectionsStore.updateRequestReference(
+          location.collectionId, requestToSave.id, requestToSave.name,
+          requestToSave.method, requestToSave.url, location.folderId ?? undefined
+        );
+      }
       
       updateOriginalBaseline(requestToSave);
       
@@ -276,6 +285,16 @@ const handleSaveRequest = (saveData: RequestSaveData) => {
       </div>
     </div>
     
+    <WebSocketRequest
+      v-else-if="request?.kind === 'websocket'"
+      :key="editorRevision"
+      ref="httpRequestRef"
+      :request="request"
+      :isActive="isActive"
+      :collections="collections"
+      @update:request="handleRequestUpdate"
+      @save-request="handleSaveRequest"
+    />
     <HttpRequest
       v-else-if="request"
       :key="editorRevision"

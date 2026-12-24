@@ -379,6 +379,7 @@ export const prepareHttpRequest = async (
     }
     return resolved;
   };
+  if (request.kind === 'websocket' || request.method === 'WS') throw Error('WebSocket cannot run as HTTP');
   const settings: RequestExecutionSettings = { ...defaultSettings, ...request.settings };
 
   const url = buildRequestUrl(request.url, request.params || [], {

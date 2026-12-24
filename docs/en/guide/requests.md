@@ -115,3 +115,14 @@ The **Code** tab shows the cURL command for the current request (with variables 
 Click **Send**; click **Stop** to cancel while it runs. The dropdown next to **Send** has **Send And Download**, which saves the response as a file, with the file name and type taken from the response headers.
 
 See [Responses](./responses) for viewing the response, and [Tests and Assertions](./tests) for assertions and variable extraction.
+
+## WebSocket
+
+Open the arrow beside **New Request** and choose **WebSocket Request**. You can also press Ctrl/Cmd + N or choose **Add WebSocket Request** from a collection or folder menu. The main button still creates an HTTP request.
+
+1. Enter a ws:// or wss:// URL. Configure Params, Headers, Basic or Bearer Auth, and optional timeout and subprotocols in Settings. Disconnect to edit handshake settings.
+2. Click **Connect**. **Handshake details** shows status, timing, the negotiated subprotocol and header names. Reconnect to switch environments. Dynamic variables resolve on each send.
+3. Choose Text or JSON and click **Send** or press Ctrl/Cmd + Enter. Validated JSON travels as text. A sent entry confirms a local write. Server messages appear separately. Select an entry to inspect, copy or reuse it temporarily. Binary previews show the first 256 bytes.
+4. Name a template with **Save message**, then click **Save** to persist the request and templates. Loading a template requires a separate send. Temporary messages preserve your draft. Use variables for credentials since literal values are stored with the request.
+
+Switching tabs keeps the connection open. Closing a tab disconnects and clears its messages. Reopening a request does not reconnect. The limit is 4 MiB per message and 1,000 entries or 8 MiB per tab. Sustained receiver overload disconnects with a warning. ApiKit JSON preserves these requests. Postman export prompts before skipping them. Workflow execution, MCP execution and Socket.IO are unavailable for WebSocket requests.

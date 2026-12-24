@@ -120,7 +120,7 @@ export const buildWorkflowRequestOverrides = (
 ): WorkflowRequestOverrides | undefined => {
   const overrides: WorkflowRequestOverrides = {};
 
-  if (baseRequest.method !== editedRequest.method) overrides.method = editedRequest.method;
+  if (editedRequest.method !== 'WS' && baseRequest.method !== editedRequest.method) overrides.method = editedRequest.method;
   if (requestBaseUrl(baseRequest.url) !== requestBaseUrl(editedRequest.url)) {
     overrides.url = requestBaseUrl(editedRequest.url);
   }

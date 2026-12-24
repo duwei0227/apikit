@@ -209,7 +209,7 @@ export const useCollectionsStore = defineStore('collections', () => {
     collectionId: string,
     requestId: string,
     requestName: string,
-    requestMethod: HttpMethod,
+    requestMethod: HttpMethod | 'WS',
     requestUrl: string,
     folderId?: string,
     options: AddRequestReferenceOptions = {}
@@ -224,6 +224,7 @@ export const useCollectionsStore = defineStore('collections', () => {
         id: requestId,
         name: requestName,
         method: requestMethod,
+        ...(requestMethod === 'WS' ? { kind: 'websocket' as const } : {}),
         url: requestUrl
       };
 
@@ -268,7 +269,7 @@ export const useCollectionsStore = defineStore('collections', () => {
     collectionId: string,
     requestId: string,
     requestName: string,
-    requestMethod: HttpMethod,
+    requestMethod: HttpMethod | 'WS',
     requestUrl: string,
     folderId?: string
   ) {
@@ -305,6 +306,7 @@ export const useCollectionsStore = defineStore('collections', () => {
           id: requestId,
           name: requestName,
           method: requestMethod,
+          ...(requestMethod === 'WS' ? { kind: 'websocket' as const } : {}),
           url: requestUrl
         };
         const target = folderId ? (findFolder(collection.folders, folderId) || collection) : collection;

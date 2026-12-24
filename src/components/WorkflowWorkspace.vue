@@ -56,7 +56,7 @@ const requestOptions = computed(() => {
 
   const collectRefs = (requests: RequestReference[] = [], prefix: string = '') => {
     requests.forEach(request => {
-      if (seen.has(request.id)) return;
+      if (request.kind === 'websocket' || seen.has(request.id)) return;
       seen.add(request.id);
       options.push({
         label: `${prefix}${request.name} [${request.method}]`,

@@ -53,6 +53,7 @@ export const requestDraftFingerprint = (request: Request): string => {
   return JSON.stringify({
     name: normalized.name,
     method: normalized.method,
+    websocket: normalized.websocket,
     url: normalized.url,
     params: normalized.params,
     headers: normalized.headers,

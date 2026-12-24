@@ -12,6 +12,7 @@ import { registerWorkspaceTabBridge } from '@/services/workspaceTabBridge';
 import { createEmptyRequest } from '@/utils/requestFactory';
 import {
   createTemporaryRequest,
+  createTemporaryWebSocketRequest,
   createTemporaryRequestFromHistory,
 } from '@/utils/temporaryRequest';
 import { useContextMenuEscape } from '@/composables/useContextMenuEscape';
@@ -59,7 +60,7 @@ const emit = defineEmits<{
 interface RequestSummary {
   id: string;
   name: string;
-  method: HttpMethod;
+  method: HttpMethod | 'WS';
   url: string;
 }
 
@@ -270,9 +271,9 @@ const handleTabAction = async (action: TabAction) => {
   }
 };
 
-const createNewRequest = async () => {
+const createNewRequest = async (kind: 'http' | 'websocket' = 'http') => {
   try {
-    await openTemporaryRequest(createTemporaryRequest());
+    await openTemporaryRequest(kind === 'websocket' ? createTemporaryWebSocketRequest() : createTemporaryRequest());
   } catch (error) {
     console.error('Failed to create new request:', error);
     if (window.$toast) {
@@ -309,10 +310,11 @@ const openFromHistory = async (historyItem: HistoryItem) => {
   }
 };
 
-const handleAddRequest = async (requestData: { name?: string; collection?: Collection | null; folder?: Folder | null }) => {
+const handleAddRequest = async (requestData: { kind?: 'http' | 'websocket'; name?: string; collection?: Collection | null; folder?: Folder | null }) => {
   try {
     // 创建基本的请求对象
     const newRequest = createEmptyRequest({
+      ...(requestData.kind === 'websocket' ? createTemporaryWebSocketRequest() : {}),
       name: requestData.name || 'New Request',
       collectionId: requestData.collection?.id || null,
       folderId: requestData.folder?.id || null,
@@ -750,7 +752,7 @@ defineExpose({
             size="small"
             severity="secondary"
             title="New Request"
-            @click="createNewRequest"
+            @click="createNewRequest()"
           />
           <Button
             icon="pi pi-sitemap"
@@ -813,7 +815,7 @@ defineExpose({
               Select or create a request to get started
             </p>
             <div class="flex gap-2 justify-center">
-              <Button label="New Request" icon="pi pi-plus" size="small" @click="createNewRequest" />
+              <Button label="New Request" icon="pi pi-plus" size="small" @click="createNewRequest()" />
             </div>
           </div>
         </div>
